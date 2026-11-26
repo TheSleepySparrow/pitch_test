@@ -1,0 +1,8 @@
+{% extends 'images/base.html' %}
+{% block title %}Загрузить картинку{% endblock %}
+{% block content %}
+  <section class="card mx-auto shadow-sm p-4 upload-card">
+    <h1 class="h2 mb-4">Загрузить картинку</h1>
+    {% include 'images/upload_form.html' %}
+  </section>
+{% endblock %}

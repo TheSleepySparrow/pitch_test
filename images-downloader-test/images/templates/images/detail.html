@@ -1,0 +1,22 @@
+{% extends 'images/base.html' %}
+{% block title %}Просмотр картинки{% endblock %}
+{% block content %}
+  <section class="card mx-auto shadow-sm p-4 detail-card">
+    <h1 class="h2 mb-4">Просмотр картинки</h1>
+    <img class="image-preview mb-4" src="{{ image.get_file_url }}" alt="{{ image.description|default:image.original_name }}">
+    <p class="text-break">{{ image.description|default:'Без описания' }}</p>
+    <p class="text-body-secondary small text-break">{{ image.original_name }}<br>{{ image.width }} × {{ image.height }} · {{ image.format }} · {{ image.size|filesizeformat }}<br>{{ image.created_at|date:'d.m.Y H:i:s' }}</p>
+    <label class="form-label" for="view-url">Постоянная ссылка на страницу картинки</label>
+    <div class="input-group mb-3">
+      <input class="form-control" id="view-url" value="{{ view_url }}" readonly>
+      <button class="btn btn-outline-primary" type="button" data-copy="view-url">Копировать</button>
+    </div>
+    <label class="form-label" for="file-url">Прямая ссылка на оригинал</label>
+    <div class="input-group">
+      <input class="form-control" id="file-url" value="{{ file_url }}" readonly>
+      <button class="btn btn-outline-primary" type="button" data-copy="file-url">Копировать</button>
+    </div>
+    <p id="copy-status" class="mt-2 mb-0" role="status"></p>
+    <p class="mt-3 mb-0"><a href="{{ image.get_file_url }}">Открыть оригинал</a></p>
+  </section>
+{% endblock %}

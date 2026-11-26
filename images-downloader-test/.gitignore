@@ -1,0 +1,8 @@
+.githuman/
+/.venv/
+/db.sqlite3*
+/media/
+/test-results/
+__pycache__/
+*.py[cod]
+/.playwright-mcp/

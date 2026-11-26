@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Список ссылок</title>
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <script src="{% static 'links/list.js' %}" defer></script>
+</head>
+<body class="bg-body-tertiary">
+  <main class="container py-5">
+    <nav aria-label="Навигация" class="mb-3">
+      <a href="{% url 'home' %}">Получить ссылку</a>
+    </nav>
+    <h1 class="h2 mb-4">Список ссылок</h1>
+    <form method="get" action="{% url 'link_list' %}" class="mb-4" role="search">
+      <label for="query" class="form-label">Короткий код, UUID, исходный URL или описание</label>
+      <div class="input-group">
+        <input class="form-control" id="query" name="q" type="search" value="{{ query }}">
+        <button class="btn btn-primary" type="submit">Найти</button>
+        {% if query %}<a class="btn btn-outline-secondary" href="{% url 'link_list' %}">Сбросить</a>{% endif %}
+      </div>
+    </form>
+    {% if page.object_list %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Создана</th>
+              <th scope="col">Описание</th>
+              <th scope="col">Ссылка</th>
+              <th scope="col">Короткая ссылка</th>
+              <th scope="col">Переходы</th>
+              <th scope="col">Статус</th>
+              <th scope="col">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for link in page %}
+              {% url 'follow_link' link.code as short_path %}
+              <tr>
+                <td class="text-nowrap">{{ link.created_at|date:"d.m.Y H:i:s" }}</td>
+                <td class="text-break">{{ link.description|default:"—" }}</td>
+                <td class="text-break"><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url }}</a></td>
+                <td class="text-break">
+                  {% if link.is_one_time and link.visits %}
+                    <span>{{ link.short_url }}</span>
+                  {% else %}
+                    <a href="{{ short_path }}">{{ link.short_url }}</a>
+                  {% endif %}
+                </td>
+                <td>{{ link.visits }}</td>
+                <td>
+                  {% if not link.is_one_time %}
+                    Обычная
+                  {% elif link.visits %}
+                    Использована
+                  {% else %}
+                    Одноразовая
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="post" action="{% url 'delete_link' link.id %}" data-delete-link>
+                    {% csrf_token %}
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Удалить</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page.paginator.num_pages > 1 %}
+        <nav aria-label="Страницы списка" class="d-flex gap-3 align-items-center">
+          {% if page.has_previous %}
+            <a href="{% querystring q=query page=page.previous_page_number %}">Назад</a>
+          {% endif %}
+          <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}
+            <a href="{% querystring q=query page=page.next_page_number %}">Далее</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% elif query %}
+      <p>По запросу ничего не найдено.</p>
+    {% else %}
+      <p>Ссылок пока нет.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

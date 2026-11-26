@@ -1,0 +1,9 @@
+{% extends 'images/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="card mx-auto shadow-sm p-4 upload-card">
+    <h1 class="h2 mb-4">{{ title }}</h1>
+    <p>{{ message }}</p>
+    <a href="{% url 'home' %}">Перейти к загрузке</a>
+  </section>
+{% endblock %}

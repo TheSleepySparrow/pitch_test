@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Получить короткую ссылку</title>
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'links/home.css' %}" rel="stylesheet">
+  <script src="{% static 'links/home.js' %}" defer></script>
+</head>
+<body class="bg-body-tertiary">
+  <main id="content" class="container py-5">
+    <nav aria-label="Навигация" class="mb-3 text-center">
+      <a href="{% url 'link_list' %}">Список ссылок</a>
+    </nav>
+    <section class="card mx-auto shadow-sm p-4" style="max-width: 40rem">
+      <h1 class="h2 mb-4">Получить короткую ссылку</h1>
+      <form id="shorten" action="{% url 'home' %}" method="post" data-api-url="{% url 'create_link' %}" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="url">Ссылка</label>
+          <input class="form-control" id="url" name="url" type="url" required maxlength="2048"
+                 value="{{ values.url }}" placeholder="https://example.com" aria-describedby="url-error">
+          <div class="text-danger fw-bold small" id="url-error">{{ errors.url }}</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Описание (необязательно)</label>
+          <input class="form-control" id="description" name="description" value="{{ values.description }}" maxlength="255"
+                 aria-describedby="description-error">
+          <div class="text-danger fw-bold small" id="description-error">{{ errors.description }}</div>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" id="one_time" name="one_time" type="checkbox" {% if values.one_time %}checked{% endif %}
+                 aria-describedby="one_time-error">
+          <label class="form-check-label" for="one_time">Только один переход</label>
+          <div class="text-danger fw-bold small" id="one_time-error"></div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" id="submit" type="submit">Получить</button>
+          <button class="btn btn-outline-secondary" id="clear" type="button" hidden>Очистить</button>
+        </div>
+        <p id="message" class="mt-3 mb-0" role="status"></p>
+      </form>
+      <div id="result" class="mt-4" hidden>
+        <label class="form-label" for="short-url">Короткая ссылка</label>
+        <div class="input-group">
+          <input class="form-control" id="short-url" readonly>
+          <button class="btn btn-outline-primary" id="copy" type="button">Копировать</button>
+        </div>
+        <p id="copy-status" class="mt-2 mb-0" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <div id="busy" role="status" hidden>
+    <span class="spinner-border text-primary" aria-hidden="true"></span>
+    <span>Создаём ссылку…</span>
+  </div>
+</body>
+</html>

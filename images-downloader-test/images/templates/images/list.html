@@ -1,0 +1,46 @@
+{% extends 'images/base.html' %}
+{% block title %}Список картинок{% endblock %}
+{% block nav_class %}{% endblock %}
+{% block content %}
+  <h1 class="h2 mb-4">Список картинок</h1>
+  <form method="get" action="{% url 'image_list' %}" class="mb-4" role="search">
+    <label for="query" class="form-label">Описание картинки</label>
+    <div class="input-group">
+      <input class="form-control" id="query" name="q" type="search" value="{{ query }}">
+      <button class="btn btn-primary" type="submit">Найти</button>
+      {% if query %}<a class="btn btn-outline-secondary" href="{% url 'image_list' %}">Сбросить</a>{% endif %}
+    </div>
+  </form>
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle image-table">
+        <thead><tr>
+          <th scope="col">Создана</th><th scope="col">Картинка</th><th scope="col">Описание</th>
+          <th scope="col">Ссылка на оригинал</th><th scope="col">Размер</th>
+        </tr></thead>
+        <tbody>
+          {% for image in page %}
+            <tr>
+              <td class="text-nowrap">{{ image.created_at|date:'d.m.Y H:i:s' }}</td>
+              <td><a href="{{ image.get_absolute_url }}"><img class="image-thumbnail" src="{{ image.get_file_url }}" alt="{{ image.original_name }}" loading="lazy"></a></td>
+              <td class="text-break">{{ image.description|default:'—' }}</td>
+              <td class="text-break"><a href="{{ image.get_file_url }}">{{ image.file_url }}</a></td>
+              <td class="text-nowrap">{{ image.size|filesizeformat }}<br><span class="text-body-secondary small">{{ image.width }} × {{ image.height }} · {{ image.format }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+      <nav aria-label="Страницы списка" class="d-flex gap-3 align-items-center">
+        {% if page.has_previous %}<a href="{% querystring q=query page=page.previous_page_number %}">Назад</a>{% endif %}
+        <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="{% querystring q=query page=page.next_page_number %}">Далее</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% elif query %}
+    <p>По запросу ничего не найдено.</p>
+  {% else %}
+    <p>Картинок пока нет.</p>
+  {% endif %}
+{% endblock %}

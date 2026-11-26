@@ -1,0 +1,10 @@
+#busy:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: rgb(255 255 255 / 90%);
+  z-index: 10;
+}
